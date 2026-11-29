@@ -514,6 +514,20 @@ Environment = "dev"
 ManagedBy   = "terraform"
 Owner       = "SEU_NOME"
 ```
+
+---
+
+## Créditos
+
+Este laboratório foi desenvolvido a partir do desafio proposto por **Henrylle Maia**, criador da aplicação **BIA** usada aqui.
+
+- Repositório original da aplicação: [github.com/henrylle/bia](https://github.com/henrylle/bia)
+- O código em `bia/` é uma cópia desse repositório, com um ajuste no `Dockerfile` (`VITE_API_URL` passado como `--build-arg`).
+
+Obrigado ao Henrylle pelo conteúdo e pela proposta do lab.
+
+---
+
 # Contato
 
 Se quiser me contatar, meu Linkedin é:
