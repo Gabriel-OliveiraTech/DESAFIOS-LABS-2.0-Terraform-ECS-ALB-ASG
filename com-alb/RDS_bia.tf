@@ -6,7 +6,7 @@ resource "aws_db_instance" "bia" {
   engine                       = "postgres"
   skip_final_snapshot          = true
   multi_az                     = true
-  engine_version               = "17.4"
+  engine_version               = "18.4"
   instance_class               = "db.m5.large"
   manage_master_user_password  = true
   db_subnet_group_name         = aws_db_subnet_group.bia.name

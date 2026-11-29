@@ -84,7 +84,7 @@ resource "aws_security_group" "bia_db" {
     from_port   = 5432
     to_port     = 5432
     protocol    = "tcp"
-    security_groups = [aws_security_group.bia_dev.id, aws_security_group.bia_ec2.id, aws_security_group.bia_web.id]
+    security_groups = [aws_security_group.bia_dev.id, aws_security_group.bia_ec2.id, aws_security_group.bia_web.id, aws_default_security_group.default.id]
   }
 
   egress {

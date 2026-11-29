@@ -20,18 +20,24 @@ resource "aws_ecs_cluster_capacity_providers" "bia_cluster_cp" {
 
 
 resource "aws_ecs_service" "bia_ecs_service" {
-  name            = "bia-service"
-  cluster         = aws_ecs_cluster.bia_ecs_cluster.id
-  task_definition = aws_ecs_task_definition.bia_task_definition.arn
-  desired_count   = 2
+  name                               = "bia-service"
+  cluster                            = aws_ecs_cluster.bia_ecs_cluster.id
+  task_definition                    = aws_ecs_task_definition.bia_task_definition.arn
+  desired_count                      = 2
   deployment_minimum_healthy_percent = 50
-  deployment_maximum_percent = 100
-  depends_on = [aws_lb_target_group.bia_target_group] 
+  deployment_maximum_percent         = 100
+
+  # Policies da execution role precisam existir ate o service ser removido.
+  depends_on = [
+    aws_iam_role_policy_attachment.ecs_task_execution_policy,
+    aws_iam_role_policy_attachment.attach_get_secret_value_policy,
+    aws_lb_target_group.bia_target_group,
+  ]
 
 
 
-    lifecycle {
-    ignore_changes = [ desired_count ]
+  lifecycle {
+    ignore_changes = [desired_count]
   }
 
   capacity_provider_strategy {
@@ -41,14 +47,14 @@ resource "aws_ecs_service" "bia_ecs_service" {
   }
 
   ordered_placement_strategy {
-    type = "spread"
+    type  = "spread"
     field = "attribute:ecs.availability-zone"
   }
 
   load_balancer {
     target_group_arn = aws_lb_target_group.bia_target_group.arn
     container_name   = "bia-container"
-    container_port   = 8080    
+    container_port   = 8080
   }
 
 
@@ -58,8 +64,8 @@ resource "aws_ecs_service" "bia_ecs_service" {
 
 
 resource "aws_ecs_task_definition" "bia_task_definition" {
-  family        = "bia-task-family"
-  network_mode  = "bridge"
+  family             = "bia-task-family"
+  network_mode       = "bridge"
   execution_role_arn = aws_iam_role.bia_ecs_task_execution_role.arn
   task_role_arn      = aws_iam_role.bia_ecs_task_execution_role.arn
 
@@ -154,9 +160,9 @@ resource "aws_autoscaling_group" "bia_asg" {
   desired_capacity    = 2
   vpc_zone_identifier = [local.sub_net-1, local.sub_net-2]
 
-  
+
   lifecycle {
-    ignore_changes = [ desired_capacity ] # Ignore changes to desired_capacity to prevent Terraform from trying to reset it to 1
+    ignore_changes = [desired_capacity] # Ignore changes to desired_capacity to prevent Terraform from trying to reset it to 1
   }
 
   launch_template {
@@ -188,6 +194,15 @@ resource "aws_launch_template" "bia_lt" {
   image_id      = data.aws_ssm_parameter.ecs_ami_recommended.value
   instance_type = "t3.micro"
   iam_instance_profile { arn = aws_iam_instance_profile.bia_dev.arn }
+
+  # Garante que as policies da role das instancias so sejam removidas DEPOIS
+  # do ASG/instancias no destroy. Sem isso o agent ECS perde permissao,
+  # fica "Agent disconnected" e o service trava em DRAINING.
+  depends_on = [
+    aws_iam_role_policy_attachment.ecs_ec2_role,
+    aws_iam_role_policy_attachment.ssm,
+    aws_iam_role_policy_attachment.ecr_read_only,
+  ]
   monitoring { enabled = true }
   user_data = base64encode(<<-EOF
     #!/bin/bash
