@@ -327,7 +327,7 @@ Os dois cenários podem rodar ao mesmo tempo, como mostram os prints de [ECS](#e
 ### EC2 - Máquina de Desenvolvimento
 
 - Instância `BIA-Dev-terraform`: `t3a.micro`, Amazon Linux 2023, volume gp3 de 20 GB
-- `user_data.sh` instala Docker, Docker Compose, Git, jq, AWS CLI v2, Node.js 21, Python 3.11 e `uv`, além de criar swap de 4 GB
+- `user_data.sh` instala Docker, Docker Compose, Git, jq, AWS CLI v2, Node.js 21 e `uv`, além de criar swap de 4 GB
 - Acesso via SSM Session Manager (sem chave SSH), usando o mesmo instance profile das EC2 do cluster
 
 ![EC2 de desenvolvimento BIA-Dev-terraform junto com as instâncias dos clusters](docs/images/ec2-instancias-cenarios.png)
