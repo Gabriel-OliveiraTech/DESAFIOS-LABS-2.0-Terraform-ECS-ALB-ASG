@@ -1,5 +1,5 @@
 resource "aws_s3_bucket" "bia_dev_bucket" {
-  bucket = "bia-dev-bucket-terraform"
+  bucket = "SEU-BUCKET-DE-STATE" # nomes de bucket sao globais, escolha um unico
 
   tags = merge(var.default
     ,       {

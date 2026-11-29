@@ -4,6 +4,6 @@ variable "default" {
     default     = {
         Environment = "dev",
         ManagedBY = "terraform",
-        Owner = "gabriel_oliveira"
+        Owner = "SEU_NOME"
     }
 }
